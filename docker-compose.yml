@@ -1,0 +1,57 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: vibecheck_db
+    environment:
+      POSTGRES_DB: vibecheck_db
+      POSTGRES_USER: vibecheck_user
+      POSTGRES_PASSWORD: vibecheck_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      # Docker runs these SQL files in alphabetical order on first startup.
+      # schema first (01-), then seed data (02-).
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql
+    healthcheck:
+      # The API container waits for this check before starting.
+      # Prevents the "relation does not exist" cold-start race condition.
+      test: ["CMD-SHELL", "pg_isready -U vibecheck_user -d vibecheck_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: vibecheck_pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@vibecheck.com
+      PGADMIN_DEFAULT_PASSWORD: admin123
+    ports:
+      - "8080:80"
+    depends_on:
+      - db
+
+  api:
+    image: python:3.11-slim
+    container_name: vibecheck_api
+    working_dir: /app
+    # Installs dependencies fresh each run. For a real deployment
+    # you'd build a custom image so this only happens once.
+    command: sh -c "pip install --no-cache-dir -r requirements.txt && uvicorn main:app --host 0.0.0.0 --port 8000 --reload"
+    volumes:
+      - ./backend/main.py:/app/main.py
+      - ./backend/requirements.txt:/app/requirements.txt
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy   # waits for the healthcheck above
+    environment:
+      DATABASE_URL: postgresql://vibecheck_user:vibecheck_pass@db:5432/vibecheck_db
+
+volumes:
+  postgres_data:

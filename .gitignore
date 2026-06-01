@@ -1,0 +1,48 @@
+# === Environment ===
+.env
+.env.local
+.env.production
+
+# === Python ===
+__pycache__/
+*.py[cod]
+*.pyc
+*.pyo
+.Python
+venv/
+env/
+.venv/
+
+# === Node / Frontend ===
+node_modules/
+dist/
+build/
+.npm
+
+# === Database ===
+*.dump
+*.sql.bak
+
+# === Docker ===
+*.log
+
+# === macOS ===
+.DS_Store
+.AppleDouble
+
+# === IDE ===
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# === Archives / binaries ===
+*.tar.gz
+*.zip
+*.gz
+
+# === Project-specific ===
+# Keep the academic report local — don't publish it
+*.pdf
+note.txt
+test.json
