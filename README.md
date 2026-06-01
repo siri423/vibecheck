@@ -110,7 +110,7 @@ SELECT * FROM scored_places ORDER BY total_score DESC LIMIT 10;
 
 ```bash
 # 1. Clone the repo
-git clone https://github.com/YOUR_USERNAME/vibecheck.git
+git clone https://github.com/siri423/vibecheck.git
 cd vibecheck
 
 # 2. Copy the environment template (defaults work for local dev)
