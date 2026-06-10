@@ -1,4 +1,4 @@
-# VibeCheck 🎯
+# VibeCheck 
 
 **A mood-based place recommendation system for GSU students.**
 
